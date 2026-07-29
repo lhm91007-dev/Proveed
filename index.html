@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>CyberGrid AI ERP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #000;
+    color: #fff;
+}
+
+/* Fondo holográfico */
+#bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: radial-gradient(circle, #0ff2, #004 60%, #000);
+    z-index: -2;
+}
+#bg::before {
+    content: "";
+    position: absolute;
+    width: 200%; height: 200%;
+    background-image:
+        linear-gradient(#0ff3 1px, transparent 1px),
+        linear-gradient(90deg, #0ff3 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: grid 15s linear infinite;
+    opacity: 0.4;
+}
+@keyframes grid {
+    from { transform: translateY(0); }
+    to { transform: translateY(-50px); }
+}
+
+.neon { text-shadow: 0 0 10px #0ff, 0 0 20px #0ff; }
+
+/* Login */
+#login {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    display: flex; justify-content: center; align-items: center;
+    background: rgba(0,0,0,0.8);
+}
+#login-box {
+    background: rgba(0,0,0,0.6);
+    padding: 40px;
+    border: 2px solid #0ff;
+    border-radius: 12px;
+    text-align: center;
+}
+
+/* Sidebar */
+#sidebar {
+    position: fixed;
+    left: 0; top: 0;
+    width: 260px; height: 100vh;
+    background: rgba(0,0,0,0.7);
+    border-right: 2px solid #0ff;
+    padding: 20px;
+    display: none;
+}
+#sidebar button {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    background: transparent;
+    border: 2px solid #0ff;
+    color: #0ff;
+    cursor: pointer;
+    border-radius: 6px;
+}
+#sidebar button:hover {
+    background: #0ff;
+    color: #000;
+}
+
+/* Main */
+#main {
+    margin-left: 280px;
+    padding: 20px;
+    display: none;
+}
+.module { display: none; }
+
+/* Inputs */
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border: 2px solid #0ff;
+    background: #000;
+    color: #0ff;
+    border-radius: 6px;
+}
+
+/* Botón */
+.action {
+    background: #0ff;
+    color: #000;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Tablas */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+th, td {
+    border: 1px solid #0ff;
+    padding: 8px;
+}
+
+/* Dashboard */
+.card {
+    background: rgba(0,0,0,0.4);
+    border: 2px solid #0ff;
+    padding: 20px;
+    margin: 10px;
+    border-radius: 10px;
+    display: inline-block;
+    width: 260px;
+    text-align: center;
+}
+canvas {
+    margin-top: 20px;
+    border: 2px solid #0ff;
+    border-radius: 10px;
+}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+
+<!-- LOGIN -->
+<div id="login">
+    <div id="login-box">
+        <h1 class="neon">CyberGrid AI</h1>
+        <p>Selecciona tu rol</p>
+        <button class="action" onclick="login('admin')">Administrador</button>
+        <button class="action" onclick="login('proveedor')">Proveedor</button>
+    </div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+    <h2 class="neon">Menú</h2>
+    <button onclick="show('dashboard')">Dashboard</button>
+    <button onclick="show('proveedores')">Proveedores</button>
+    <button onclick="show('contratos')">Contratos</button>
+    <button onclick="show('ordenes')">Órdenes</button>
+    <button onclick="show('entregas')">Entregas</button>
+    <button onclick="show('facturas')">Facturas</button>
+    <button onclick="show('reportes')">Reportes</button>
+    <button onclick="show('ia')">IA Híbrida</button>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="module">
+    <h1 class="neon">Dashboard Holográfico</h1>
+    <div class="card"><h3>Proveedores</h3><p id="countProv">0</p></div>
+    <div class="card"><h3>Órdenes</h3><p id="countOrd">0</p></div>
+    <div class="card"><h3>Alertas IA</h3><p id="countIA">0</p></div>
+    <canvas id="chart" width="600" height="300"></canvas>
+</div>
+
+<!-- PROVEEDORES -->
+<div id="proveedores" class="module">
+    <h1 class="neon">Proveedores</h1>
+    <input id="p1" placeholder="Nombre">
+    <input id="p2" placeholder="Categoría">
+    <input id="p3" placeholder="Contacto">
+    <button class="action" onclick="addProv()">Guardar</button>
+    <table><thead><tr><th>Nombre</th><th>Categoría</th><th>Contacto</th></tr></thead><tbody id="tp"></tbody></table>
+</div>
+
+<!-- CONTRATOS -->
+<div id="contratos" class="module">
+    <h1 class="neon">Contratos</h1>
+    <input id="c1" placeholder="Proveedor">
+    <input id="c2" placeholder="Inicio">
+    <input id="c3" placeholder="Fin">
+    <button class="action" onclick="addCon()">Guardar</button>
+    <table><thead><tr><th>Proveedor</th><th>Inicio</th><th>Fin</th></tr></thead><tbody id="tc"></tbody></table>
+</div>
+
+<!-- ÓRDENES -->
+<div id="ordenes" class="module">
+    <h1 class="neon">Órdenes</h1>
+    <input id="o1" placeholder="Proveedor">
+    <input id="o2" placeholder="Producto">
+    <input id="o3" placeholder="Cantidad">
+    <button class="action" onclick="addOrd()">Guardar</button>
+    <table><thead><tr><th>Proveedor</th><th>Producto</th><th>Cantidad</th></tr></thead><tbody id="to"></tbody></table>
+</div>
+
+<!-- ENTREGAS -->
+<div id="entregas" class="module">
+    <h1 class="neon">Entregas</h1>
+    <input id="e1" placeholder="Orden">
+    <input id="e2" placeholder="Fecha">
+    <input id="e3" placeholder="Estado">
+    <button class="action" onclick="addEnt()">Guardar</button>
+    <table><thead><tr><th>Orden</th><th>Fecha</th><th>Estado</th></tr></thead><tbody id="te"></tbody></table>
+</div>
+
+<!-- FACTURAS -->
+<div id="facturas" class="module">
+    <h1 class="neon">Facturas</h1>
+    <input id="f1" placeholder="Proveedor">
+    <input id="f2" placeholder="Monto">
+    <input id="f3" placeholder="Fecha">
+    <button class="action" onclick="addFac()">Guardar</button>
+    <table><thead><tr><th>Proveedor</th><th>Monto</th><th>Fecha</th></tr></thead><tbody id="tf"></tbody></table>
+</div>
+
+<!-- REPORTES -->
+<div id="reportes" class="module">
+    <h1 class="neon">Reportes</h1>
+    <button class="action" onclick="exp()">Exportar</button>
+    <pre id="rep" style="color:#0ff"></pre>
+</div>
+
+<!-- IA -->
+<div id="ia" class="module">
+    <h1 class="neon">IA Híbrida</h1>
+    <button class="action" onclick="runIA()">Ejecutar IA</button>
+    <div id="iaR" class="neon" style="margin-top:20px"></div>
+</div>
+
+</div>
+
+<script>
+let rol = "";
+let prov = JSON.parse(localStorage.getItem("prov") || "[]");
+let con  = JSON.parse(localStorage.getItem("con")  || "[]");
+let ord  = JSON.parse(localStorage.getItem("ord")  || "[]");
+let ent  = JSON.parse(localStorage.getItem("ent")  || "[]");
+let fac  = JSON.parse(localStorage.getItem("fac")  || "[]");
+
+function login(r){
+    rol = r;
+    login.style.display = "none";
+    sidebar.style.display = "block";
+    main.style.display = "block";
+    show("dashboard");
+}
+
+function show(id){
+    document.querySelectorAll(".module").forEach(m => m.style.display = "none");
+    document.getElementById(id).style.display = "block";
+}
+
+function addProv(){
+    prov.push({n:p1.value,c:p2.value,t:p3.value});
+    localStorage.setItem("prov",JSON.stringify(prov));
+    render();
+}
+
+function addCon(){
+    con.push({p:c1.value,i:c2.value,f:c3.value});
+    localStorage.setItem("con",JSON.stringify(con));
+    render();
+}
+
+function addOrd(){
+    ord.push({p:o1.value,pr:o2.value,q:o3.value});
+    localStorage.setItem("ord",JSON.stringify(ord));
+    render();
+}
+
+function addEnt(){
+    ent.push({o:e1.value,f:e2.value,s:e3.value});
+    localStorage.setItem("ent",JSON.stringify(ent));
+    render();
+}
+
+function addFac(){
+    fac.push({p:f1.value,m:f2.value,f:f3.value});
+    localStorage.setItem("fac",JSON.stringify(fac));
+    render();
+}
+
+function render(){
+    tp.innerHTML = prov.map(x=>`<tr><td>${x.n}</td><td>${x.c}</td><td>${x.t}</td></tr>`).join("");
+    tc.innerHTML = con.map(x=>`<tr><td>${x.p}</td><td>${x.i}</td><td>${x.f}</td></tr>`).join("");
+    to.innerHTML = ord.map(x=>`<tr><td>${x.p}</td><td>${x.pr}</td><td>${x.q}</td></tr>`).join("");
+    te.innerHTML = ent.map(x=>`<tr><td>${x.o}</td><td>${x.f}</td><td>${x.s}</td></tr>`).join("");
+    tf.innerHTML = fac.map(x=>`<tr><td>${x.p}</td><td>${x.m}</td><td>${x.f}</td></tr>`).join("");
+
+    countProv.innerHTML = prov.length;
+    countOrd.innerHTML = ord.length;
+
+    drawChart();
+}
+
+function drawChart(){
+    let ctx = chart.getContext("2d");
+    ctx.clearRect(0,0,600,300);
+    ctx.strokeStyle = "#0ff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(20,280);
+
+    for(let i=0;i<10;i++){
+        ctx.lineTo(20 + i*55, 280 - Math.random()*200);
+    }
+    ctx.stroke();
+}
+
+function runIA(){
+    let r = Math.random()*100;
+    let msg = r>70 ? "⚠️ Riesgo alto" : r>40 ? "⚡ Riesgo medio" : "✔️ Estable";
+    iaR.innerHTML = msg;
+    countIA.innerHTML = Math.floor(r);
+}
+
+function exp(){
+    rep.innerHTML =
+        "PROVEEDORES:\n" + JSON.stringify(prov,null,2) +
+        "\n\nCONTRATOS:\n" + JSON.stringify(con,null,2) +
+        "\n\nÓRDENES:\n" + JSON.stringify(ord,null,2);
+}
+
+render();
+</script>
+
+</body>
+</html>
